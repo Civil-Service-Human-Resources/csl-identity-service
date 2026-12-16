@@ -1,5 +1,9 @@
 package uk.gov.cabinetoffice.csl.service.client.identity;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,12 +19,6 @@ import org.springframework.util.MultiValueMap;
 import uk.gov.cabinetoffice.csl.exception.InternalAuthErrorException;
 import uk.gov.cabinetoffice.csl.service.auth2.OAuthToken;
 import uk.gov.cabinetoffice.csl.service.client.IHttpClient;
-
-import java.net.URI;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
