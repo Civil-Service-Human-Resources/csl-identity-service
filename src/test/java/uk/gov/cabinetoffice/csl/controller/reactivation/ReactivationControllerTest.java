@@ -1,14 +1,13 @@
 package uk.gov.cabinetoffice.csl.controller.reactivation;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.cabinetoffice.csl.domain.Identity;
 import uk.gov.cabinetoffice.csl.domain.Reactivation;
@@ -36,9 +35,11 @@ import static uk.gov.cabinetoffice.csl.util.TextEncryptionUtils.getEncryptedText
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ExtendWith(SpringExtension.class)
 @ActiveProfiles("no-redis")
 @WithMockUser(username = "user")
+@TestPropertySource(properties = {
+        "textEncryption.encryptionKey=0123456789abcdef0123456789abcdef"
+})
 public class ReactivationControllerTest {
 
     private static final String CODE = "abc123";
@@ -48,13 +49,13 @@ public class ReactivationControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private ReactivationService reactivationService;
 
-    @MockBean
+    @MockitoBean
     private IdentityService identityService;
 
-    @MockBean
+    @MockitoBean
     private NotifyService notifyService;
 
     @Autowired

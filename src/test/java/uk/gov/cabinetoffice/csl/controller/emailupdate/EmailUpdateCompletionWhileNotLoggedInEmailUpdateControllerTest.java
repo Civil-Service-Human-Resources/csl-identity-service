@@ -1,13 +1,11 @@
 package uk.gov.cabinetoffice.csl.controller.emailupdate;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.cabinetoffice.csl.domain.EmailUpdate;
 import uk.gov.cabinetoffice.csl.domain.EmailUpdateStatus;
@@ -19,7 +17,6 @@ import uk.gov.cabinetoffice.csl.service.IdentityService;
 import java.time.ZoneId;
 
 import static java.time.LocalDateTime.now;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -32,7 +29,6 @@ import static uk.gov.cabinetoffice.csl.util.ApplicationConstants.STATUS_ATTRIBUT
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ExtendWith(SpringExtension.class)
 @ActiveProfiles("no-redis")
 public class EmailUpdateCompletionWhileNotLoggedInEmailUpdateControllerTest {
 
@@ -48,13 +44,13 @@ public class EmailUpdateCompletionWhileNotLoggedInEmailUpdateControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private IdentityService identityService;
 
-    @MockBean
+    @MockitoBean
     private FrontendService frontendService;
 
-    @MockBean
+    @MockitoBean
     private EmailUpdateService emailUpdateService;
 
     @Test

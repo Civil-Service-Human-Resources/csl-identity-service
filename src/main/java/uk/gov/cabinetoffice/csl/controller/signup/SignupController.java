@@ -181,24 +181,27 @@ public class SignupController {
         if (!inviteService.isInviteCodeExists(code)) {
             log.info("Signup code for invite is not valid. Redirecting to signup page.");
             redirectAttributes.addFlashAttribute(STATUS_ATTRIBUTE,
-                    "This registration link is not valid.\n " +
-                            "Please check the link and try again.");
+                    """
+                    This registration link is not valid.
+                    Please check the link and try again.""");
             return REDIRECT_SIGNUP_REQUEST;
         }
 
         if (inviteService.isInviteCodeUsed(code)) {
             log.info("Signup code for invite is already used. Redirecting to signup page.");
             redirectAttributes.addFlashAttribute(STATUS_ATTRIBUTE,
-                    "This registration link is already used.\n" +
-                            "Please enter your details to create an account.");
+                    """
+                    This registration link is already used.
+                    Please enter your details to create an account.""");
             return REDIRECT_SIGNUP_REQUEST;
         }
 
         if (inviteService.isInviteCodeExpired(code)) {
             log.info("Signup code for invite is expired. Redirecting to signup page.");
             redirectAttributes.addFlashAttribute(STATUS_ATTRIBUTE,
-                    "This registration link has now expired.\n" +
-                            "Please re-enter your details to create an account.");
+                    """
+                    This registration link has now expired.
+                    Please re-enter your details to create an account.""");
             inviteService.updateInviteStatus(code, EXPIRED);
             return REDIRECT_SIGNUP_REQUEST;
         }

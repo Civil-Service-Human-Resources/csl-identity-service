@@ -1,10 +1,10 @@
 package uk.gov.cabinetoffice.csl.factory;
 
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.cabinetoffice.csl.domain.Identity;
 import uk.gov.cabinetoffice.csl.domain.Invite;
 import uk.gov.cabinetoffice.csl.domain.Role;
@@ -19,7 +19,7 @@ import static org.mockito.Mockito.when;
 @ActiveProfiles("no-redis")
 public class InviteFactoryTest {
 
-    @Mock
+    @MockitoBean
     private RoleRepository roleRepository;
 
     @Autowired

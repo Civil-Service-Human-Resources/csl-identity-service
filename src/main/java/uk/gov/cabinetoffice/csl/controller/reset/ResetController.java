@@ -139,8 +139,9 @@ public class ResetController {
             if (identity == null || identity.getEmail() == null) {
                 log.info("Identity does not exist for email {} which is retrieved using the reset code {}",
                         reset.getEmail(), code);
-                model.addAttribute("userMessage", "The reset link is invalid.\n" +
-                        "Please submit the reset request for the valid email id.");
+                model.addAttribute("userMessage", """
+                        The reset link is invalid.
+                        Please submit the reset request for the valid email id.""");
                 return REQUEST_RESET_TEMPLATE;
             }
 
@@ -153,40 +154,42 @@ public class ResetController {
         return result;
     }
 
-    @InitBinder
+    @InitBinder("resetForm")
     public void resetValidation(WebDataBinder binder) {
-        if (binder.getTarget() instanceof ResetForm) {
-            binder.addValidators(resetFormValidator);
-        }
+        binder.addValidators(resetFormValidator);
     }
 
     private String checkResetValidity(Reset reset, String code, Model model) {
 
         if (StringUtils.isBlank(code)) {
             log.info("The reset code is blank.");
-            model.addAttribute("userMessage", "The reset link is invalid.\n" +
-                    "Please re-submit the reset request.");
+            model.addAttribute("userMessage", """
+                    The reset link is invalid.
+                    Please re-submit the reset request.""");
             return REQUEST_RESET_TEMPLATE;
         }
 
         if (reset == null || StringUtils.isBlank(reset.getEmail())) {
             log.info("The reset does not exist for the code {}", code);
-            model.addAttribute("userMessage", "The reset link is invalid.\n" +
-                    "Please re-submit the reset request.");
+            model.addAttribute("userMessage", """
+                    The reset link is invalid.
+                    Please re-submit the reset request.""");
             return REQUEST_RESET_TEMPLATE;
         }
 
         if (resetService.isResetComplete(reset)) {
             log.info("The reset is already used for the code {}", reset.getCode());
-            model.addAttribute("userMessage", "The reset link is already used.\n" +
-                    "Please re-submit the reset request.");
+            model.addAttribute("userMessage", """
+                    The reset link is already used.
+                    Please re-submit the reset request.""");
             return REQUEST_RESET_TEMPLATE;
         }
 
         if (resetService.isResetExpired(reset)) {
             log.info("The reset is expired for the code {}", reset.getCode());
-            model.addAttribute("userMessage", "The reset link is expired.\n" +
-                    "Please re-submit the reset request.");
+            model.addAttribute("userMessage", """
+                    The reset link is expired.
+                    Please re-submit the reset request.""");
             return REQUEST_RESET_TEMPLATE;
         }
 

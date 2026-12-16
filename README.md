@@ -2,19 +2,20 @@
 
 csl-identity-service includes the following technical implementation:
 
-* Actuator is included to monitor the application health and other runtime parameters.
+* Actuator is included to monitor the application health.
 
 ### Build using:
 
-* Java 17
-* Spring Boot 3.1.0
-* Maven Wrapper 3.8.6
+* Java 25
+* Spring Boot 4.2.0
+* Maven 3.10.2
+* Maven Wrapper 3.3.4
 * Docker 4.15.0
 * Other dependencies are available in [pom.xml](pom.xml)
 
 ### Running Locally:
 
-The application requires Java 17 installed to build and run.
+The application requires Java 25 installed to build and run.
 
 Run the application either using IDE e.g. Intellij or Maven or Docker as follows:
 
@@ -43,7 +44,3 @@ A postman collection is available in [docs/csl-identity-service.postman_collecti
 
 * SQL file to make the entries in local dev env is available in [docs/db/mysql/dev/V10.1__insert-oauth2-registered-client.sql](docs/db/mysql/dev/V10.1__insert-oauth2-registered-client.sql)
 * SQL templates to make the entries in other envs are available in [docs/db/mysql/oauth2_client_entry_templates](docs/db/mysql/oauth2_client_entry_templates)
-
-### Deployment:
-
-* Deployment instructions are available [here](https://cshrdigitalandanalysis.atlassian.net/wiki/spaces/LPG/pages/3770777602/Deployment+Process)

@@ -3,10 +3,10 @@ package uk.gov.cabinetoffice.csl.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.cabinetoffice.csl.domain.*;
 import uk.gov.cabinetoffice.csl.dto.AgencyToken;
 import uk.gov.cabinetoffice.csl.dto.BatchProcessResponse;
@@ -39,19 +39,19 @@ public class IdentityServiceTest {
 
     private IdentityService identityService;
 
-    @Mock
+    @MockitoBean
     private InviteService inviteService;
 
-    @Mock
+    @MockitoBean
     private AgencyTokenCapacityService agencyTokenCapacityService;
 
-    @Mock
+    @MockitoBean
     private IdentityRepository identityRepository;
 
-    @Mock
+    @MockitoBean
     private CsrsService csrsService;
 
-    @Mock
+    @MockitoBean
     private PasswordEncoder passwordEncoder;
 
     private final Utils utils = new Utils();

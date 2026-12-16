@@ -2,9 +2,9 @@ package uk.gov.cabinetoffice.csl.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.cabinetoffice.csl.domain.EmailUpdate;
 import uk.gov.cabinetoffice.csl.domain.EmailUpdateStatus;
 import uk.gov.cabinetoffice.csl.domain.Reactivation;
@@ -30,13 +30,13 @@ public class VerificationCodeDeterminationServiceTest {
 
     private VerificationCodeDeterminationService verificationCodeDeterminationService;
 
-    @Mock
+    @MockitoBean
     private EmailUpdateService emailUpdateService;
 
-    @Mock
+    @MockitoBean
     private ReactivationService reactivationService;
 
-    @Mock
+    @MockitoBean
     private IdentityService identityService;
 
     @BeforeEach
