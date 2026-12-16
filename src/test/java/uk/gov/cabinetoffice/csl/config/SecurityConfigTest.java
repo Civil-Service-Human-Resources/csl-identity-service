@@ -249,6 +249,7 @@ class SecurityConfigTest {
         assertEquals(Set.of("CLIENT"), claims.getClaim("authorities"));
         assertNull(claims.getClaim("email"));
     }
+
     @Test
     void tokenCustomizer_shouldNotModifyIdToken() {
         OAuth2TokenCustomizer customizer = securityConfig.tokenCustomizer();
