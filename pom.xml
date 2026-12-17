@@ -21,6 +21,7 @@
 		<netty.version>4.2.22.Final</netty.version>
 		<hibernate.version>7.4.17.Final</hibernate.version>
 		<commons-codec.version>1.23.0</commons-codec.version>
+		<jackson-bom.version>3.1.10</jackson-bom.version>
 	</properties>
 	<dependencyManagement>
 		<dependencies>
