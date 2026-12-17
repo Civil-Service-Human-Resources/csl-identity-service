@@ -16,7 +16,32 @@
 	<properties>
 		<java.version>17</java.version>
 		<netty.version>4.1.142.Final</netty.version>
+		<tomcat.version>10.1.44</tomcat.version>
+		<spring-framework.version>6.2.19</spring-framework.version>
+		<spring-security.version>6.5.11</spring-security.version>
+		<logback.version>1.5.13</logback.version>
+		<mysql.version>8.2.0</mysql.version>
+		<commons-lang3.version>3.18.0</commons-lang3.version>
 	</properties>
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>com.nimbusds</groupId>
+				<artifactId>nimbus-jose-jwt</artifactId>
+				<version>9.37.4</version>
+			</dependency>
+			<dependency>
+				<groupId>commons-io</groupId>
+				<artifactId>commons-io</artifactId>
+				<version>2.14.0</version>
+			</dependency>
+			<dependency>
+				<groupId>org.json</groupId>
+				<artifactId>json</artifactId>
+				<version>20231013</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -79,7 +104,7 @@
 		<dependency>
 			<groupId>commons-beanutils</groupId>
 			<artifactId>commons-beanutils</artifactId>
-			<version>1.9.4</version>
+			<version>1.11.0</version>
 		</dependency>
 		<dependency>
 			<groupId>jakarta.validation</groupId>
