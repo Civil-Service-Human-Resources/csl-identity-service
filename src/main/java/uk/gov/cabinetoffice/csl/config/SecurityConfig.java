@@ -11,21 +11,24 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.jackson.SecurityJacksonModules;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.authorization.*;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2ClientAuthenticationToken;
 import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configurers.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
+
+import uk.gov.cabinetoffice.csl.domain.Identity;
 import uk.gov.cabinetoffice.csl.dto.IdentityDetails;
 import uk.gov.cabinetoffice.csl.handler.*;
 
@@ -59,10 +62,15 @@ public class SecurityConfig {
 
 	@Bean
 	@Order(1)
-	public SecurityFilterChain asSecurityFilterChain(HttpSecurity httpSecurity) throws Exception {
-		OAuth2AuthorizationServerConfiguration.applyDefaultSecurity(httpSecurity);
-		httpSecurity.getConfigurer(OAuth2AuthorizationServerConfigurer.class).oidc(Customizer.withDefaults());
+	public SecurityFilterChain asSecurityFilterChain(HttpSecurity httpSecurity) {
 		httpSecurity
+			.oauth2AuthorizationServer(authorizationServer -> {
+				httpSecurity.securityMatcher(authorizationServer.getEndpointsMatcher());
+				authorizationServer.oidc(Customizer.withDefaults());
+			})
+			.authorizeHttpRequests(authorize ->
+				authorize.anyRequest().authenticated()
+			)
 			.cors(Customizer.withDefaults())
 			.csrf(Customizer.withDefaults())
 			.exceptionHandling(exceptions -> exceptions
@@ -75,7 +83,7 @@ public class SecurityConfig {
 
 	@Bean
 	@Order(2)
-	public SecurityFilterChain appSecurityFilterChain(HttpSecurity httpSecurity) throws Exception {
+	public SecurityFilterChain appSecurityFilterChain(HttpSecurity httpSecurity) {
 		httpSecurity
 			.cors(Customizer.withDefaults())
 			.csrf(Customizer.withDefaults())
@@ -96,7 +104,7 @@ public class SecurityConfig {
 				.successHandler(customAuthenticationSuccessHandler)
 			)
 			.logout(logout -> logout
-				.logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
+				.logoutRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/logout"))
 				.addLogoutHandler(customCookieAndAuth2TokenClearingLogoutHandler)
 				.clearAuthentication(true)
 				.invalidateHttpSession(true)
@@ -123,8 +131,30 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public OAuth2AuthorizationService authorizationService(JdbcTemplate jdbcTemplate, RegisteredClientRepository registeredClientRepository) {
-		return new JdbcOAuth2AuthorizationService(jdbcTemplate, registeredClientRepository);
+	public OAuth2AuthorizationService authorizationService(JdbcTemplate jdbcTemplate,
+														   RegisteredClientRepository registeredClientRepository) {
+		JdbcOAuth2AuthorizationService service =
+				new JdbcOAuth2AuthorizationService(jdbcTemplate, registeredClientRepository);
+
+		BasicPolymorphicTypeValidator.Builder validatorBuilder = BasicPolymorphicTypeValidator.builder()
+				.allowIfSubType(IdentityDetails.class)
+				.allowIfSubType(Identity.class);
+
+		ClassLoader classLoader = JdbcOAuth2AuthorizationService.class.getClassLoader();
+		JsonMapper jsonMapper = JsonMapper.builder()
+				.addModules(SecurityJacksonModules.getModules(classLoader, validatorBuilder))
+				.build();
+
+		JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationRowMapper rowMapper =
+				new JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationRowMapper(
+						registeredClientRepository, jsonMapper);
+
+		JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationParametersMapper parametersMapper =
+				new JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationParametersMapper(jsonMapper);
+
+		service.setAuthorizationRowMapper(rowMapper);
+		service.setAuthorizationParametersMapper(parametersMapper);
+		return service;
 	}
 
 	@Bean
@@ -162,8 +192,8 @@ public class SecurityConfig {
 					authorities.add("CLIENT");
 				}
 				context.getClaims().claim("authorities", authorities);
-				//Audience is set to null to make the access token backward compatible with all the existing backend services
-				context.getClaims().audience(new ArrayList<>());
+				//Audience is removed to make the access token backward compatible with all the existing backend services
+				context.getClaims().claims(claims -> claims.remove(JwtClaimNames.AUD));
 			}
 		};
 	}

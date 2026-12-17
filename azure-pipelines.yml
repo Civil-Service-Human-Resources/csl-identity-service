@@ -23,17 +23,20 @@ pool:
   vmImage: ubuntu-latest
 
 steps:
+  - checkout: self
+    fetchDepth: 1
+
   - task: Maven@4
     inputs:
       mavenPOMFile: 'pom.xml'
-      mavenVersionOption: 'Default'
-      jdkVersionOption: '1.17'
+      mavenVersionOption: 'Wrapper'
+      jdkVersionOption: '1.25'
       javaHomeOption: 'JDKVersion'
       jdkArchitectureOption: 'x64'
       publishJUnitResults: false
       testResultsFiles: '**/surefire-reports/TEST-*.xml'
-      goals: 'package'
-    displayName: 'Install Maven@4 and Java@17 and package'
+      goals: 'test'
+    displayName: 'Install Maven@4 and Java@25 and test'
 
   - task: Docker@2
     inputs:
@@ -41,4 +44,7 @@ steps:
       repository: 'csl-identity-service/${{ variables.acr_repo_suffix }}'
       command: 'buildAndPush'
       Dockerfile: '**/Dockerfile'
+      buildContext: '.'
+      arguments: '--target production'
       tags: '$(Build.SourceBranchName)'
+    displayName: 'Build and push Docker image to ACR'

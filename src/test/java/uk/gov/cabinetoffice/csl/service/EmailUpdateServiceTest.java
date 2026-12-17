@@ -2,10 +2,9 @@ package uk.gov.cabinetoffice.csl.service;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import uk.gov.cabinetoffice.csl.domain.EmailUpdate;
@@ -40,23 +39,22 @@ public class EmailUpdateServiceTest {
     private static final Identity IDENTITY = new Identity(UID, EMAIL, PASSWORD, true, false, ROLES,
             now(), false, 0);
 
-    @MockBean
+    @MockitoBean
     private EmailUpdateRepository emailUpdateRepository;
 
-    @MockBean
+    @MockitoBean
     private IdentityService identityService;
 
-    @MockBean
+    @MockitoBean
     private CsrsService csrsService;
 
-    @MockBean
+    @MockitoBean
     private CSLService cslService;
 
-    @MockBean
+    @MockitoBean
     private NotifyService notifyService;
 
-    @Captor
-    private ArgumentCaptor<Identity> identityArgumentCaptor;
+    private final ArgumentCaptor<Identity> identityArgumentCaptor = ArgumentCaptor.forClass(Identity.class);
 
     @Autowired
     private EmailUpdateService emailUpdateService;

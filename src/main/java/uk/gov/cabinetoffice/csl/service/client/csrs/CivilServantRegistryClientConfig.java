@@ -1,10 +1,9 @@
 package uk.gov.cabinetoffice.csl.service.client.csrs;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import uk.gov.cabinetoffice.csl.service.client.HttpClient;
 import uk.gov.cabinetoffice.csl.service.client.IHttpClient;
 import uk.gov.cabinetoffice.csl.service.auth2.RestTemplateOAuthInterceptor;
@@ -22,11 +21,11 @@ public class CivilServantRegistryClientConfig {
     }
 
     @Bean(name = "civilServantRegistryHttpClient")
-    IHttpClient civilServantRegistryClient(RestTemplateBuilder restTemplateBuilder) {
-        RestTemplate restTemplate = restTemplateBuilder
-                .rootUri(civilServantRegistryBaseUrl)
-                .additionalInterceptors(restTemplateOAuthInterceptor)
+    IHttpClient civilServantRegistryClient(RestClient.Builder restClientBuilder) {
+        RestClient restClient = restClientBuilder
+                .baseUrl(civilServantRegistryBaseUrl)
+                .requestInterceptor(restTemplateOAuthInterceptor)
                 .build();
-        return new HttpClient(restTemplate);
+        return new HttpClient(restClient);
     }
 }

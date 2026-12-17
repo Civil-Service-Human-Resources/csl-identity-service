@@ -1,14 +1,12 @@
 package uk.gov.cabinetoffice.csl.controller.identity;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.cabinetoffice.csl.domain.Identity;
 import uk.gov.cabinetoffice.csl.exception.IdentityNotFoundException;
@@ -24,7 +22,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ExtendWith(SpringExtension.class)
 @ActiveProfiles("no-redis")
 @WithMockUser(username = "user")
 public class ListIdentitiesControllerTest {
@@ -35,7 +32,7 @@ public class ListIdentitiesControllerTest {
     private static final String PASSWORD = "password123";
     private static final String AGENCY_TOKEN_UID = "456";
 
-    @MockBean
+    @MockitoBean
     private IdentityService identityService;
 
     @Autowired

@@ -1,6 +1,5 @@
 package uk.gov.cabinetoffice.csl.service;
 
-import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import uk.gov.cabinetoffice.csl.domain.Invite;
@@ -14,6 +13,7 @@ import java.time.ZoneId;
 
 import static java.time.LocalDateTime.now;
 import static org.hamcrest.CoreMatchers.equalTo;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
@@ -50,8 +50,8 @@ public class InviteServiceTest {
         verify(inviteRepository).save(inviteArgumentCaptor.capture());
 
         invite = inviteArgumentCaptor.getValue();
-        MatcherAssert.assertThat(invite.getCode(), equalTo(code));
-        MatcherAssert.assertThat(invite.getStatus(), equalTo(InviteStatus.ACCEPTED));
+        assertThat(invite.getCode(), equalTo(code));
+        assertThat(invite.getStatus(), equalTo(InviteStatus.ACCEPTED));
     }
 
     @Test
@@ -65,7 +65,7 @@ public class InviteServiceTest {
 
         when(inviteRepository.findByCode(code)).thenReturn(invite);
 
-        MatcherAssert.assertThat(inviteService.isInviteCodeExpired(code), equalTo(true));
+        assertThat(inviteService.isInviteCodeExpired(code), equalTo(true));
     }
 
     @Test
@@ -80,7 +80,7 @@ public class InviteServiceTest {
         when(inviteRepository.findByCode(code))
                 .thenReturn(invite);
 
-        MatcherAssert.assertThat(inviteService.isInviteCodeExpired(code), equalTo(false));
+        assertThat(inviteService.isInviteCodeExpired(code), equalTo(false));
     }
 
     @Test

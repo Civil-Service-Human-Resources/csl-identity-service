@@ -5,10 +5,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import uk.gov.cabinetoffice.csl.util.MaintenancePageUtil;
 
@@ -25,16 +24,16 @@ public class MaintenancePageFilterTest {
     @Autowired
     private MaintenancePageFilter maintenancePageFilter;
 
-    @MockBean
+    @MockitoBean
     private MaintenancePageUtil maintenancePageUtil;
 
-    @Mock
+    @MockitoBean
     private HttpServletRequest request;
 
-    @Mock
+    @MockitoBean
     private HttpServletResponse response;
 
-    @Mock
+    @MockitoBean
     private FilterChain mockFilterChain;
 
     @Test

@@ -1,9 +1,9 @@
 package uk.gov.cabinetoffice.csl.util;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.cabinetoffice.csl.service.auth2.IUserAuthService;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,10 +15,10 @@ public class MaintenancePageUtilTest {
 
     private static final String SKIP_MAINTENANCE_PAGE_PARAM_NAME = "username";
 
-    @Mock
+    @MockitoBean
     private IUserAuthService userAuthService;
 
-    @Mock
+    @MockitoBean
     private HttpServletRequest request;
 
     private MaintenancePageUtil createMaintenancePageUtil(boolean maintenancePageEnabled) {

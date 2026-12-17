@@ -2,7 +2,7 @@ package uk.gov.cabinetoffice.csl.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
@@ -26,7 +26,7 @@ import static java.lang.String.format;
 @AllArgsConstructor
 @Getter
 @Setter
-@JsonDeserialize
+@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Entity
 public class Identity implements Serializable {

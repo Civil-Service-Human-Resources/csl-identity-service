@@ -1,10 +1,9 @@
 package uk.gov.cabinetoffice.csl.service.client.identity;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import uk.gov.cabinetoffice.csl.service.client.HttpClient;
 import uk.gov.cabinetoffice.csl.service.client.IHttpClient;
 
@@ -21,11 +20,12 @@ public class IdentityClientConfig {
     private String identityClientSecret;
 
     @Bean(name = "identityHttpClient")
-    IHttpClient identityClient(RestTemplateBuilder restTemplateBuilder) {
-        RestTemplate restTemplate = restTemplateBuilder
-                .rootUri(identityBaseUrl)
-                .basicAuthentication(identityClientId, identityClientSecret)
+    IHttpClient identityClient(RestClient.Builder restClientBuilder) {
+        RestClient restClient = restClientBuilder
+                .baseUrl(identityBaseUrl)
+                .defaultHeaders(headers ->
+                        headers.setBasicAuth(identityClientId, identityClientSecret))
                 .build();
-        return new HttpClient(restTemplate);
+        return new HttpClient(restClient);
     }
 }

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static java.time.Month.FEBRUARY;
-import static org.apache.commons.lang3.RandomStringUtils.random;
+import static org.apache.commons.lang3.RandomStringUtils.secure;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static uk.gov.cabinetoffice.csl.domain.ReactivationStatus.*;
@@ -33,14 +33,14 @@ public class ReactivationRepositoryTest {
 
         String email = "my.name@myorg.gov.uk";
 
-        String code1 = random(40, true, true);
+        String code1 = secure().next(40, true, true);
         Reactivation reactivation1 = new Reactivation();
         reactivation1.setCode(code1);
         reactivation1.setReactivationStatus(PENDING);
         reactivation1.setRequestedAt(dateOfReactivationRequest1);
         reactivation1.setEmail(email);
 
-        String code2 = random(40, true, true);
+        String code2 = secure().next(40, true, true);
         Reactivation reactivation2 = new Reactivation();
         reactivation2.setCode(code2);
         reactivation2.setReactivationStatus(PENDING);
@@ -79,7 +79,7 @@ public class ReactivationRepositoryTest {
     @Test
     public void shouldNotReturnPendingReactivations() {
         String email = "my.name2@myorg.gov.uk";
-        String code = random(40, true, true);
+        String code = secure().next(40, true, true);
 
         Optional<Reactivation> r2 = reactivationRepository.findFirstByCodeAndReactivationStatus(code, PENDING);
         assertFalse(r2.isPresent());

@@ -2,13 +2,11 @@ package uk.gov.cabinetoffice.csl.controller.agencytoken;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.cabinetoffice.csl.domain.EmailUpdate;
 import uk.gov.cabinetoffice.csl.domain.Identity;
@@ -35,7 +33,6 @@ import static uk.gov.cabinetoffice.csl.util.ApplicationConstants.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ExtendWith(SpringExtension.class)
 @ActiveProfiles("no-redis")
 @WithMockCustomUser
 public class AgencyTokenVerificationControllerTest {
@@ -58,30 +55,30 @@ public class AgencyTokenVerificationControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private EmailUpdateService emailUpdateService;
 
-    @MockBean
+    @MockitoBean
     private AgencyTokenCapacityService agencyTokenCapacityService;
 
-    @MockBean
+    @MockitoBean
     private VerificationCodeDeterminationService verificationCodeDeterminationService;
 
-    @MockBean
+    @MockitoBean
     private ReactivationService reactivationService;
 
-    @MockBean
+    @MockitoBean
     private Utils utils;
 
     private List<OrganisationalUnit> organisations;
 
-    @MockBean
+    @MockitoBean
     private CsrsService csrsService;
 
-    @MockBean
+    @MockitoBean
     private FrontendService frontendService;
 
-    @MockBean
+    @MockitoBean
     private IdentityService identityService;
 
     @BeforeEach
@@ -101,7 +98,7 @@ public class AgencyTokenVerificationControllerTest {
                 get(VERIFY_TOKEN_URL + CODE)
                         .with(csrf()))
                 .andExpect(status().isOk())
-                .andExpect(model().size(3))
+                .andExpect(model().size(4))
                 .andExpect(model().attribute("organisations", organisations))
                 .andExpect(model().attributeExists(VERIFY_TOKEN_FORM))
                 .andExpect(model().attributeExists("nsgFlag"))
@@ -124,7 +121,7 @@ public class AgencyTokenVerificationControllerTest {
                         .with(csrf())
                         .flashAttr(VERIFY_TOKEN_FORM, existingForm))
                 .andExpect(status().isOk())
-                .andExpect(model().size(3))
+                .andExpect(model().size(4))
                 .andExpect(model().attribute("organisations", organisations))
                 .andExpect(model().attributeExists(VERIFY_TOKEN_FORM))
                 .andExpect(model().attributeExists("nsgFlag"))

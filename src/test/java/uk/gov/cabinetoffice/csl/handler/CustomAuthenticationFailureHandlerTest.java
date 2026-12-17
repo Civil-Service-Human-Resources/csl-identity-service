@@ -5,7 +5,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.test.context.ActiveProfiles;
 import uk.gov.cabinetoffice.csl.domain.Reactivation;
@@ -23,6 +24,9 @@ import static uk.gov.cabinetoffice.csl.domain.ReactivationStatus.PENDING;
 
 @SpringBootTest
 @ActiveProfiles("no-redis")
+@TestPropertySource(properties = {
+        "textEncryption.encryptionKey=0123456789abcdef0123456789abcdef"
+})
 public class CustomAuthenticationFailureHandlerTest {
 
     private final int maxLoginAttempts = 5;
@@ -34,7 +38,7 @@ public class CustomAuthenticationFailureHandlerTest {
     @Autowired
     private CustomAuthenticationFailureHandler authenticationFailureHandler;
 
-    @MockBean
+    @MockitoBean
     private ReactivationService reactivationService;
 
     @Autowired
