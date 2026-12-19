@@ -63,6 +63,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 class SecurityConfigTest {
 
+    private static final Set<String> REGISTERED_SCOPES = Set.of("read", "openid", "write");
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -160,7 +162,7 @@ class SecurityConfigTest {
 
     // --- Token Customizer Tests ---
     @Test
-    void tokenCustomizer_shouldPopulateUserClaimsAndRemoveAudienceForPasswordPrincipal() {
+    void tokenCustomizer_shouldPopulateUserClaimsAndAuthorizedScopesForPasswordPrincipal() {
         OAuth2TokenCustomizer<JwtEncodingContext> customizer = securityConfig.tokenCustomizer();
 
         Role learnerRole = new Role(1L, "LEARNER", "Learner role");
@@ -188,8 +190,11 @@ class SecurityConfigTest {
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                 .redirectUri("http://localhost:3001/callback")
                 .scope("read")
+                .scope("openid")
                 .scope("write")
                 .build();
+
+        Set<String> authorizedScopes = Set.of("read", "openid", "write");
 
         JwsHeader.Builder headersBuilder = JwsHeader.with(MacAlgorithm.HS256);
         JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder()
@@ -198,6 +203,7 @@ class SecurityConfigTest {
         JwtEncodingContext context = JwtEncodingContext.with(headersBuilder, claimsBuilder)
                 .principal(principal)
                 .registeredClient(client)
+                .authorizedScopes(authorizedScopes)
                 .tokenType(OAuth2TokenType.ACCESS_TOKEN)
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                 .build();
@@ -211,7 +217,8 @@ class SecurityConfigTest {
         assertEquals("JWT", header.getType());
         assertEquals("csl-frontend", claims.getClaimAsString("client_id"));
         assertNotNull(claims.getId());
-        assertEquals(Set.of("read", "write"), claims.getClaim("scopes"));
+        assertEquals(REGISTERED_SCOPES, claims.getClaim("scopes"));
+        assertEquals(authorizedScopes, claims.getClaim("scope"));
         assertEquals("user-uid-123", claims.getClaimAsString("user_name"));
         assertEquals("learner@cabinetoffice.gov.uk", claims.getClaimAsString("email"));
         assertEquals(Set.of("LEARNER"), claims.getClaim("authorities"));
@@ -219,39 +226,71 @@ class SecurityConfigTest {
     }
 
     @Test
-    void tokenCustomizer_shouldPopulateClientAuthorityForClientCredentialsPrincipal() {
+    void tokenCustomizer_shouldUseSubsetOfAuthorizedScopesWhenProvided() {
         OAuth2TokenCustomizer<JwtEncodingContext> customizer = securityConfig.tokenCustomizer();
+        RegisteredClient client = RegisteredClient.withId(UUID.randomUUID().toString())
+                .clientId("csl-frontend")
+                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+                .redirectUri("http://localhost:3001/callback")
+                .scope("read")
+                .scope("openid")
+                .scope("write")
+                .build();
+        Set<String> subsetAuthorizedScopes = Set.of("read", "write");
+        Authentication principal = new UsernamePasswordAuthenticationToken(
+                "user-uid-123",
+                null,
+                List.of(new SimpleGrantedAuthority("LEARNER"))
+        );
+        JwsHeader.Builder headersBuilder = JwsHeader.with(MacAlgorithm.HS256);
+        JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder();
+        JwtEncodingContext context = JwtEncodingContext.with(headersBuilder, claimsBuilder)
+                .principal(principal)
+                .registeredClient(client)
+                .authorizedScopes(subsetAuthorizedScopes)
+                .tokenType(OAuth2TokenType.ACCESS_TOKEN)
+                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+                .build();
+        customizer.customize(context);
+        JwtClaimsSet claims = claimsBuilder.build();
+        assertEquals(REGISTERED_SCOPES, claims.getClaim("scopes"));
+        assertEquals(subsetAuthorizedScopes, claims.getClaim("scope"));
+        assertNull(claims.getClaim("email"));
+    }
 
+    @Test
+    void tokenCustomizer_shouldFallbackToClientScopesWhenAuthorizedScopesIsEmpty() {
+        OAuth2TokenCustomizer<JwtEncodingContext> customizer = securityConfig.tokenCustomizer();
         RegisteredClient client = RegisteredClient.withId(UUID.randomUUID().toString())
                 .clientId("backend-service")
                 .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
-                .scope("internal")
+                .scope("read")
+                .scope("openid")
+                .scope("write")
                 .build();
-
         OAuth2ClientAuthenticationToken clientPrincipal = mock(OAuth2ClientAuthenticationToken.class);
         when(clientPrincipal.getName()).thenReturn("backend-service");
-
         JwsHeader.Builder headersBuilder = JwsHeader.with(MacAlgorithm.HS256);
         JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder();
-
         JwtEncodingContext context = JwtEncodingContext.with(headersBuilder, claimsBuilder)
                 .principal(clientPrincipal)
                 .registeredClient(client)
                 .tokenType(OAuth2TokenType.ACCESS_TOKEN)
                 .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
                 .build();
-
         customizer.customize(context);
         JwtClaimsSet claims = claimsBuilder.build();
         assertEquals("backend-service", claims.getClaimAsString("client_id"));
         assertEquals("backend-service", claims.getClaimAsString("user_name"));
+        assertEquals(REGISTERED_SCOPES, claims.getClaim("scopes"));
+        assertEquals(REGISTERED_SCOPES, claims.getClaim("scope"));
         assertEquals(Set.of("CLIENT"), claims.getClaim("authorities"));
         assertNull(claims.getClaim("email"));
     }
 
     @Test
     void tokenCustomizer_shouldNotModifyIdToken() {
-        OAuth2TokenCustomizer customizer = securityConfig.tokenCustomizer();
+        OAuth2TokenCustomizer<JwtEncodingContext> customizer = securityConfig.tokenCustomizer();
         JwsHeader.Builder headersBuilder = JwsHeader.with(MacAlgorithm.HS256);
         JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder().subject("user-123");
         JwtEncodingContext context = JwtEncodingContext.with(headersBuilder, claimsBuilder)
@@ -261,6 +300,8 @@ class SecurityConfigTest {
         JwtClaimsSet claims = claimsBuilder.build();
         assertNull(claims.getClaim("client_id"));
         assertNull(claims.getClaim("authorities"));
+        assertNull(claims.getClaim("scope"));
+        assertNull(claims.getClaim("scopes"));
     }
 
     // --- Infrastructure Beans Tests ---
@@ -302,4 +343,3 @@ class SecurityConfigTest {
                 .andExpect(status().isOk());
     }
 }
-

@@ -177,6 +177,10 @@ public class SecurityConfig {
 				context.getClaims().claim("client_id", client.getClientId());
 				context.getClaims().claim(JwtClaimNames.JTI, UUID.randomUUID().toString());
 				context.getClaims().claim("scopes", client.getScopes());
+				Set<String> authorizedScopes = context.getAuthorizedScopes().isEmpty()
+						? client.getScopes()
+						: context.getAuthorizedScopes();
+				context.getClaims().claim("scope", authorizedScopes);
 				Authentication principal = context.getPrincipal();
 				Set<String> authorities = new HashSet<>();
 				if (principal instanceof UsernamePasswordAuthenticationToken) {
