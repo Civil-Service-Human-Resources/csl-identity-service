@@ -259,7 +259,7 @@ class SecurityConfigTest {
     }
 
     @Test
-    void tokenCustomizer_shouldFallbackToClientScopesWhenAuthorizedScopesIsEmpty() {
+    void tokenCustomizer_shouldHaveEmptyClientScopeWhenAuthorizedScopesIsEmpty() {
         OAuth2TokenCustomizer<JwtEncodingContext> customizer = securityConfig.tokenCustomizer();
         RegisteredClient client = RegisteredClient.withId(UUID.randomUUID().toString())
                 .clientId("backend-service")
@@ -283,7 +283,7 @@ class SecurityConfigTest {
         assertEquals("backend-service", claims.getClaimAsString("client_id"));
         assertEquals("backend-service", claims.getClaimAsString("user_name"));
         assertEquals(REGISTERED_SCOPES, claims.getClaim("scopes"));
-        assertEquals(REGISTERED_SCOPES, claims.getClaim("scope"));
+        assertEquals(Set.of(), claims.getClaim("scope"));
         assertEquals(Set.of("CLIENT"), claims.getClaim("authorities"));
         assertNull(claims.getClaim("email"));
     }
