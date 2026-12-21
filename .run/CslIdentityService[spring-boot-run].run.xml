@@ -53,9 +53,6 @@
       <env name="NSG_FLAG" value="true" />
       <env name="OAUTH2_SERVICE_URL" value="http://localhost:8080" />
       <env name="OAUTH2_TOKEN_ENDPOINT" value="/oauth2/token" />
-      <env name="ORG_SPRINGFRAMEWORK_LOGGING_LEVEL" value="INFO" />
-      <env name="ORG_SPRINGFRAMEWORK_SECURITY_LOGGING_LEVEL" value="INFO" />
-      <env name="ORG_SPRINGFRAMEWORK_SESSION_LOGGING_LEVEL" value="INFO" />
       <env name="ORGANISATIONS_CACHE_TTL_SECONDS" value="43200" />
       <env name="PASSWORD_PATTERN" value="^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{8,}$" />
       <env name="REACTIVATION_VALIDITY_SECONDS" value="86400" />
@@ -75,7 +72,6 @@
       <env name="THYMELEAF_CACHE" value="true" />
       <env name="THYMELEAF_CHECK_TEMPLATE" value="true" />
       <env name="TIME_ZONE_ID" value="UTC" />
-      <env name="UK_GOV_CABINETOFFICE_LOGGING_LEVEL" value="DEBUG" />
       <env name="WEBSITES_PORT" value="8080" />
     </envs>
     <module name="csl-identity-service" />

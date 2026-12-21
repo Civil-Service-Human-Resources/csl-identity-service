@@ -58,9 +58,6 @@
               <entry key="NSG_FLAG" value="true" />
               <entry key="OAUTH2_SERVICE_URL" value="http://localhost:8080" />
               <entry key="OAUTH2_TOKEN_ENDPOINT" value="/oauth2/token" />
-              <entry key="ORG_SPRINGFRAMEWORK_LOGGING_LEVEL" value="INFO" />
-              <entry key="ORG_SPRINGFRAMEWORK_SECURITY_LOGGING_LEVEL" value="INFO" />
-              <entry key="ORG_SPRINGFRAMEWORK_SESSION_LOGGING_LEVEL" value="INFO" />
               <entry key="ORGANISATIONS_CACHE_TTL_SECONDS" value="43200" />
               <entry key="PASSWORD_PATTERN" value="^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{8,}$" />
               <entry key="REACTIVATION_VALIDITY_SECONDS" value="86400" />
@@ -80,7 +77,6 @@
               <entry key="THYMELEAF_CACHE" value="true" />
               <entry key="THYMELEAF_CHECK_TEMPLATE" value="true" />
               <entry key="TIME_ZONE_ID" value="UTC" />
-              <entry key="UK_GOV_CABINETOFFICE_LOGGING_LEVEL" value="DEBUG" />
               <entry key="WEBSITES_PORT" value="8080" />
             </map>
           </option>
