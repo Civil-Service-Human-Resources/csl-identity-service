@@ -1,6 +1,5 @@
 package uk.gov.cabinetoffice.csl.factory;
 
-import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.stereotype.Component;
 import uk.gov.cabinetoffice.csl.domain.Identity;
 import uk.gov.cabinetoffice.csl.domain.Invite;
@@ -14,6 +13,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static java.time.LocalDateTime.now;
+import static org.apache.commons.lang3.RandomStringUtils.secure;
 
 @Component
 public class InviteFactory {
@@ -44,7 +44,7 @@ public class InviteFactory {
         invite.setForRoles(roleSet);
         invite.setInvitedAt(now(clock));
         invite.setStatus(InviteStatus.PENDING);
-        invite.setCode(RandomStringUtils.random(40, true, true));
+        invite.setCode(secure().next(40, true, true));
         return invite;
     }
 }

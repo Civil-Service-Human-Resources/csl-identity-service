@@ -1,6 +1,7 @@
 package uk.gov.cabinetoffice.csl.service.auth2;
 
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpRequestExecution;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
@@ -19,7 +20,7 @@ public class RestTemplateOAuthInterceptor implements ClientHttpRequestIntercepto
     }
 
     @Override
-    public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution) {
+    public ClientHttpResponse intercept(@NonNull HttpRequest request, byte[] body, @NonNull ClientHttpRequestExecution execution) {
         try {
             String token = bearerTokenService.getBearerToken();
             request.getHeaders().setBearerAuth(token);

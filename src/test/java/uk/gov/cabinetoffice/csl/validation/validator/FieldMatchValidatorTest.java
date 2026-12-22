@@ -2,8 +2,8 @@ package uk.gov.cabinetoffice.csl.validation.validator;
 
 import jakarta.validation.ConstraintValidatorContext;
 import org.apache.commons.beanutils.BeanUtils;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import uk.gov.cabinetoffice.csl.exception.FieldMatchException;
@@ -20,43 +20,32 @@ public class FieldMatchValidatorTest {
 
     private final FieldMatchValidator validator = new FieldMatchValidator();
 
-    @BeforeAll
-    static void setup() {
-        mockStatic(BeanUtils.class);
-    }
-
     @Test
-    public void shouldReturnTrueIfFieldsMatch()
-            throws IllegalAccessException, NoSuchMethodException, InvocationTargetException {
+    public void shouldReturnTrueIfFieldsMatch() {
         assertTrue(executeValidatorToReturnBoolean("match", "match"));
     }
 
     @Test
-    public void shouldReturnFalseIfFieldsDoNotMatch()
-            throws IllegalAccessException, NoSuchMethodException, InvocationTargetException {
+    public void shouldReturnFalseIfFieldsDoNotMatch() {
         assertFalse(executeValidatorToReturnBoolean("match", "no match"));
     }
 
     @Test
-    public void shouldThrowFieldMatchExceptionOnIllegalAccessException()
-            throws IllegalAccessException, NoSuchMethodException, InvocationTargetException {
+    public void shouldThrowFieldMatchExceptionOnIllegalAccessException() {
         executeValidatorToThrowException(mock(IllegalAccessException.class));
     }
 
     @Test
-    public void shouldThrowFieldMatchExceptionOnNoSuchMethodException()
-            throws IllegalAccessException, NoSuchMethodException, InvocationTargetException {
+    public void shouldThrowFieldMatchExceptionOnNoSuchMethodException() {
         executeValidatorToThrowException(mock(NoSuchMethodException.class));
     }
 
     @Test
-    public void shouldThrowFieldMatchExceptionOnInvocationTargetException()
-            throws IllegalAccessException, NoSuchMethodException, InvocationTargetException {
+    public void shouldThrowFieldMatchExceptionOnInvocationTargetException() {
         executeValidatorToThrowException(mock(InvocationTargetException.class));
     }
 
-    private boolean executeValidatorToReturnBoolean(String value1, String value2)
-            throws InvocationTargetException, IllegalAccessException, NoSuchMethodException {
+    private boolean executeValidatorToReturnBoolean(String value1, String value2) {
         ConstraintValidatorContext constraintValidatorContext = mock(ConstraintValidatorContext.class);
         FieldMatch fieldMatch = mock(FieldMatch.class);
 
@@ -65,15 +54,16 @@ public class FieldMatchValidatorTest {
 
         Object bean = new Object();
 
-        when(BeanUtils.getProperty(bean, "first")).thenReturn(value1);
-        when(BeanUtils.getProperty(bean, "second")).thenReturn(value2);
+        try (MockedStatic<BeanUtils> mockBeanUtils = mockStatic(BeanUtils.class)) {
+            mockBeanUtils.when(() -> BeanUtils.getProperty(bean, "first")).thenReturn(value1);
+            mockBeanUtils.when(() -> BeanUtils.getProperty(bean, "second")).thenReturn(value2);
 
-        validator.initialize(fieldMatch);
-        return validator.isValid(bean, constraintValidatorContext);
+            validator.initialize(fieldMatch);
+            return validator.isValid(bean, constraintValidatorContext);
+        }
     }
 
-    private <T> void executeValidatorToThrowException(T exception) throws InvocationTargetException, IllegalAccessException, NoSuchMethodException {
-
+    private <T extends Throwable> void executeValidatorToThrowException(T exception) {
         ConstraintValidatorContext constraintValidatorContext = mock(ConstraintValidatorContext.class);
         FieldMatch fieldMatch = mock(FieldMatch.class);
 
@@ -82,14 +72,16 @@ public class FieldMatchValidatorTest {
 
         Object bean = new Object();
 
-        when(BeanUtils.getProperty(bean, "first")).thenThrow((Throwable) exception);
-        validator.initialize(fieldMatch);
+        try (MockedStatic<BeanUtils> mockBeanUtils = mockStatic(BeanUtils.class)) {
+            mockBeanUtils.when(() -> BeanUtils.getProperty(bean, "first")).thenThrow(exception);
+            validator.initialize(fieldMatch);
 
-        try {
-            validator.isValid(bean, constraintValidatorContext);
-            fail("Expected FieldMatchException");
-        } catch (FieldMatchException e) {
-            assertEquals(exception, e.getCause());
+            try {
+                validator.isValid(bean, constraintValidatorContext);
+                fail("Expected FieldMatchException");
+            } catch (FieldMatchException e) {
+                assertEquals(exception, e.getCause());
+            }
         }
     }
 }

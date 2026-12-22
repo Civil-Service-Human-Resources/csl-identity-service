@@ -1,6 +1,5 @@
 package uk.gov.cabinetoffice.csl.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -14,7 +13,7 @@ import java.util.List;
 
 import static java.time.LocalDateTime.now;
 import static java.time.temporal.ChronoUnit.MILLIS;
-import static org.apache.commons.lang3.RandomStringUtils.random;
+import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static uk.gov.cabinetoffice.csl.domain.ResetStatus.*;
 
 @Service
@@ -38,7 +37,6 @@ public class ResetService {
 
     private final NotifyService notifyService;
 
-    @Autowired
     public ResetService(ResetRepository resetRepository,
                         @Qualifier("notifyServiceImpl") NotifyService notifyService,
                         Clock clock,
@@ -94,7 +92,7 @@ public class ResetService {
     }
 
     public void createPendingResetRequestAndAndNotifyUser(String email) {
-        Reset reset = new Reset(random(40, true, true), email, PENDING, now(clock));
+        Reset reset = new Reset(secure().next(40, true, true), email, PENDING, now(clock));
         resetRepository.save(reset);
         notifyService.notify(reset.getEmail(), reset.getCode(), govNotifyResetTemplateId, resetUrlFormat, validityInSeconds);
     }

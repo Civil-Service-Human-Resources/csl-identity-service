@@ -1,16 +1,16 @@
-FROM maven:3.8.6-amazoncorretto-17 as debug
+FROM maven:3.10.2-amazoncorretto-25 AS debug
 
 WORKDIR /workspace/app
 
 COPY . .
 
-FROM debug as develop
+FROM debug AS develop
 
-RUN mvn clean package -Dmaven.test.skip=true
+RUN mvn clean package -DskipTests
 
-CMD java -jar /workspace/app/target/csl-identity-service-0.0.1-SNAPSHOT.jar
+CMD ["java", "-jar", "/workspace/app/target/csl-identity-service-0.0.1-SNAPSHOT.jar"]
 
-FROM amazoncorretto:17.0.5-alpine3.16 as production
+FROM amazoncorretto:25.0.5-alpine3.24 AS production
 
 ARG JAR_DIR=/workspace/app/target
 
@@ -18,6 +18,6 @@ COPY --from=develop ${JAR_DIR}/csl-identity-service-0.0.1-SNAPSHOT.jar /data/app
 
 # Add AppInsights config and agent jar
 ADD lib/AI-Agent.xml /opt/appinsights/AI-Agent.xml
-ADD https://github.com/microsoft/ApplicationInsights-Java/releases/download/3.4.4/applicationinsights-agent-3.4.4.jar /opt/appinsights/applicationinsights-agent-3.4.4.jar
+ADD https://github.com/microsoft/ApplicationInsights-Java/releases/download/3.7.10/applicationinsights-agent-3.7.10.jar /opt/appinsights/applicationinsights-agent.jar
 
-CMD java -javaagent:/opt/appinsights/applicationinsights-agent-3.4.4.jar -jar /data/app.jar
+CMD ["java", "-javaagent:/opt/appinsights/applicationinsights-agent.jar", "-jar", "/data/app.jar"]
